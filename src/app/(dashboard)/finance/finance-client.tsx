@@ -1,6 +1,7 @@
 'use client'
 
 import { useLanguage } from '@/lib/language-context'
+import { formatIQD } from '@/lib/translations'
 import { CircleDollarSign, TrendingUp, CreditCard, ShoppingBag, AlertTriangle, Calendar } from 'lucide-react'
 
 type FinanceData = {
@@ -27,11 +28,11 @@ export function FinanceClient({ data }: { data: FinanceData }) {
 
             {/* Stats */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-                <StatCard icon={CircleDollarSign} label={t('finance.totalRevenue')} value={`$${data.totalRevenue.toFixed(2)}`} color="green" />
-                <StatCard icon={CreditCard} label={t('finance.subscriptionRevenue')} value={`$${data.totalPaymentRevenue.toFixed(2)}`} color="blue" />
-                <StatCard icon={ShoppingBag} label={t('finance.storeRevenue')} value={`$${data.totalOrderRevenue.toFixed(2)}`} color="brand" />
-                <StatCard icon={Calendar} label={t('finance.todayRevenue')} value={`$${data.todayRevenue.toFixed(2)}`} color="brand" />
-                <StatCard icon={AlertTriangle} label={`${t('finance.pendingAmounts')} (${data.overdueCount})`} value={`$${data.totalPending.toFixed(2)}`} color="yellow" highlight />
+                <StatCard icon={CircleDollarSign} label={t('finance.totalRevenue')} value={formatIQD(data.totalRevenue, locale)} color="green" />
+                <StatCard icon={CreditCard} label={t('finance.subscriptionRevenue')} value={formatIQD(data.totalPaymentRevenue, locale)} color="blue" />
+                <StatCard icon={ShoppingBag} label={t('finance.storeRevenue')} value={formatIQD(data.totalOrderRevenue, locale)} color="brand" />
+                <StatCard icon={Calendar} label={t('finance.todayRevenue')} value={formatIQD(data.todayRevenue, locale)} color="brand" />
+                <StatCard icon={AlertTriangle} label={`${t('finance.pendingAmounts')} (${data.overdueCount})`} value={formatIQD(data.totalPending, locale)} color="yellow" highlight />
             </div>
 
             <div className="grid gap-8 lg:grid-cols-2">
@@ -49,14 +50,14 @@ export function FinanceClient({ data }: { data: FinanceData }) {
                                     <p className="text-xs text-zinc-500">{new Date(payment.created_at).toLocaleDateString(dateLocale)}</p>
                                 </div>
                                 <div className="text-right">
-                                    <p className="font-mono text-green-400 text-sm">+${Number(payment.amount_paid).toFixed(2)}</p>
+                                    <p className="font-mono text-green-400 text-sm">+{formatIQD(Number(payment.amount_paid), locale)}</p>
                                     <div className="flex items-center gap-1">
                                         <span className={`text-[10px] uppercase font-bold ${payment.status === 'paid' ? 'text-green-500' :
-                                                payment.status === 'partial' ? 'text-yellow-500' : 'text-orange-500'
+                                            payment.status === 'partial' ? 'text-yellow-500' : 'text-orange-500'
                                             }`}>{t(`status.${payment.status}`)}</span>
                                         {payment.status !== 'paid' && (
                                             <span className="text-[10px] text-zinc-500">
-                                                ({t('profile.remaining')}: ${(Number(payment.total_amount) - Number(payment.amount_paid)).toFixed(2)})
+                                                ({t('profile.remaining')}: {formatIQD(Number(payment.total_amount) - Number(payment.amount_paid), locale)})
                                             </span>
                                         )}
                                     </div>
@@ -82,7 +83,7 @@ export function FinanceClient({ data }: { data: FinanceData }) {
                                     <p className="font-medium text-white text-sm">{t('finance.orderId')} #{order.id}</p>
                                     <p className="text-xs text-zinc-500">{new Date(order.created_at).toLocaleDateString(dateLocale)}</p>
                                 </div>
-                                <p className="font-mono text-brand-400">+${Number(order.total).toFixed(2)}</p>
+                                <p className="font-mono text-brand-400">+{formatIQD(Number(order.total), locale)}</p>
                             </div>
                         ))}
                         {data.recentOrders.length === 0 && (

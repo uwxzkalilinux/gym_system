@@ -1,7 +1,7 @@
 'use client'
 
 import { useLanguage } from '@/lib/language-context'
-import { DollarSign, Save } from 'lucide-react'
+import { Save } from 'lucide-react'
 import { updateDefaultPrice } from './actions'
 
 export function PricingClient({ prices }: { prices: any[] }) {
@@ -61,8 +61,8 @@ export function PricingClient({ prices }: { prices: any[] }) {
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <div className="relative">
-                                            <DollarSign className="absolute left-2 top-1.5 h-3 w-3 text-zinc-500" />
-                                            <input name="newPrice" type="number" step="0.01" defaultValue={plan.price} className="w-24 rounded border border-zinc-700 bg-zinc-900 pl-6 pr-2 py-1 text-sm text-white font-mono" />
+                                            <span className="absolute left-2 top-1.5 text-[10px] font-bold text-zinc-500">IQD</span>
+                                            <input name="newPrice" type="number" step="1" defaultValue={plan.price} className="w-28 rounded border border-zinc-700 bg-zinc-900 pl-9 pr-2 py-1 text-sm text-white font-mono" />
                                         </div>
                                         <button type="submit" className="p-1.5 rounded bg-brand-500/10 text-brand-500 hover:bg-brand-500/20 transition-colors" title={t('common.save')}>
                                             <Save className="h-3 w-3" />

@@ -1,8 +1,10 @@
 'use client'
 
 import { useLanguage } from '@/lib/language-context'
+import { formatIQD } from '@/lib/translations'
 import Link from 'next/link'
-import { Users, CreditCard, CircleDollarSign, ShoppingBag, TrendingUp, AlertTriangle } from 'lucide-react'
+import { useState } from 'react'
+import { Users, CreditCard, CircleDollarSign, ShoppingBag, TrendingUp, AlertTriangle, Bell, X } from 'lucide-react'
 
 type DashboardData = {
     memberCount: number
@@ -13,24 +15,65 @@ type DashboardData = {
     totalPending: number
     recentMembers: any[]
     recentPayments: any[]
+    newlyExpiredSubs: any[]
 }
 
 export function DashboardClient({ data }: { data: DashboardData }) {
     const { t, locale } = useLanguage()
     const dateLocale = locale === 'ar' ? 'ar-EG' : 'en-US'
+    const [showExpiredBanner, setShowExpiredBanner] = useState(data.newlyExpiredSubs.length > 0)
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-6">
             <h1 className="text-2xl font-bold text-white">{t('dashboard.title')}</h1>
+
+            {/* Expired Subscriptions Notification Banner */}
+            {showExpiredBanner && data.newlyExpiredSubs.length > 0 && (
+                <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 p-4 animate-in slide-in-from-top-4">
+                    <div className="flex items-start justify-between gap-4">
+                        <div className="flex items-start gap-3">
+                            <div className="p-2 rounded-lg bg-orange-500/20 text-orange-400 shrink-0 mt-0.5">
+                                <Bell className="h-4 w-4" />
+                            </div>
+                            <div>
+                                <h3 className="text-sm font-bold text-orange-300">
+                                    {t('dashboard.expiredAlert')} ({data.newlyExpiredSubs.length})
+                                </h3>
+                                <p className="text-xs text-orange-400/70 mb-2">{t('dashboard.expiredAlertDesc')}</p>
+                                <div className="flex flex-wrap gap-2">
+                                    {data.newlyExpiredSubs.map((sub: any) => (
+                                        <Link
+                                            key={sub.id}
+                                            href={`/members/${sub.member_id}`}
+                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-500/20 text-orange-300 text-xs font-medium hover:bg-orange-500/30 transition-colors border border-orange-500/20"
+                                        >
+                                            <span>{sub.members?.full_name || '—'}</span>
+                                            <span className="text-orange-400/60">·</span>
+                                            <span>{new Date(sub.end_date).toLocaleDateString(dateLocale)}</span>
+                                        </Link>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                        <button
+                            onClick={() => setShowExpiredBanner(false)}
+                            className="text-orange-400/60 hover:text-orange-300 shrink-0 p-1 rounded-md hover:bg-orange-500/10 transition-colors"
+                            title={t('dashboard.dismiss')}
+                        >
+                            <X className="h-4 w-4" />
+                        </button>
+                    </div>
+                </div>
+            )}
 
             {/* Stats */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
                 <StatCard icon={Users} label={t('dashboard.totalMembers')} value={`${data.memberCount}`} color="blue" />
                 <StatCard icon={CreditCard} label={t('dashboard.activeSubs')} value={`${data.activeSubCount}`} color="green" />
                 <StatCard icon={AlertTriangle} label={t('dashboard.expiredSubs')} value={`${data.expiredSubCount}`} color="red" />
-                <StatCard icon={CircleDollarSign} label={t('dashboard.todayRevenue')} value={`$${data.dailyRevenue.toFixed(2)}`} color="brand" />
-                <StatCard icon={TrendingUp} label={t('dashboard.totalRevenue')} value={`$${data.totalRevenue.toFixed(2)}`} color="green" />
-                <StatCard icon={ShoppingBag} label={t('dashboard.pendingAmounts')} value={`$${data.totalPending.toFixed(2)}`} color="yellow" />
+                <StatCard icon={CircleDollarSign} label={t('dashboard.todayRevenue')} value={formatIQD(data.dailyRevenue, locale)} color="brand" />
+                <StatCard icon={TrendingUp} label={t('dashboard.totalRevenue')} value={formatIQD(data.totalRevenue, locale)} color="green" />
+                <StatCard icon={ShoppingBag} label={t('dashboard.pendingAmounts')} value={formatIQD(data.totalPending, locale)} color="yellow" />
             </div>
 
             <div className="grid gap-8 lg:grid-cols-2">
@@ -56,7 +99,7 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                                     </div>
                                 </div>
                                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${m.status === 'active' ? 'bg-green-500/10 text-green-500' :
-                                        m.status === 'banned' ? 'bg-red-500/10 text-red-500' : 'bg-zinc-500/10 text-zinc-500'
+                                    m.status === 'banned' ? 'bg-red-500/10 text-red-500' : 'bg-zinc-500/10 text-zinc-500'
                                     }`}>{t(`status.${m.status}`)}</span>
                             </Link>
                         ))}
@@ -83,9 +126,9 @@ export function DashboardClient({ data }: { data: DashboardData }) {
                                     <p className="text-xs text-zinc-500">{new Date(p.created_at).toLocaleDateString(dateLocale)}</p>
                                 </div>
                                 <div className="text-right">
-                                    <p className="font-mono text-sm text-green-400">+${Number(p.amount_paid).toFixed(2)}</p>
+                                    <p className="font-mono text-sm text-green-400">+{formatIQD(Number(p.amount_paid), locale)}</p>
                                     <span className={`text-[10px] uppercase font-bold ${p.status === 'paid' ? 'text-green-500' :
-                                            p.status === 'partial' ? 'text-yellow-500' : 'text-orange-500'
+                                        p.status === 'partial' ? 'text-yellow-500' : 'text-orange-500'
                                         }`}>{t(`status.${p.status}`)}</span>
                                 </div>
                             </div>

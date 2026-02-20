@@ -9,10 +9,18 @@ export default async function AdminUsersPage() {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return <div className="text-red-500">Unauthorized</div>
 
-    const { data: users } = await adminClient
-        .from('profiles')
-        .select('*')
-        .order('created_at', { ascending: false })
+    // Fetch profiles and auth users in parallel
+    const [{ data: profiles }, { data: authUsersData }] = await Promise.all([
+        adminClient.from('profiles').select('*').order('created_at', { ascending: false }),
+        adminClient.auth.admin.listUsers({ perPage: 200 }),
+    ])
 
-    return <AdminUsersClient users={users || []} />
+    // Merge email from auth.users into profiles
+    const authMap = new Map((authUsersData?.users || []).map((u: any) => [u.id, u.email]))
+    const usersWithEmail = (profiles || []).map((p: any) => ({
+        ...p,
+        email: authMap.get(p.id) || '',
+    }))
+
+    return <AdminUsersClient users={usersWithEmail} />
 }

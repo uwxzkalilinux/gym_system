@@ -1,11 +1,31 @@
 'use client'
 
 import { useLanguage } from '@/lib/language-context'
-import { createUser, deleteUser } from './actions'
-import { UserPlus, Shield, ShieldAlert, ShieldCheck, User, Trash2 } from 'lucide-react'
+import { formatIQD } from '@/lib/translations'
+import { createUser, deleteUser, changeUserPassword } from './actions'
+import { UserPlus, Shield, ShieldAlert, ShieldCheck, User, Trash2, KeyRound, X, Mail } from 'lucide-react'
+import { useState } from 'react'
 
 export function AdminUsersClient({ users }: { users: any[] }) {
     const { t } = useLanguage()
+    const [changingPwFor, setChangingPwFor] = useState<string | null>(null)
+    const [pwMsg, setPwMsg] = useState<string>('')
+    const [isChangingPw, setIsChangingPw] = useState(false)
+
+    async function handleChangePassword(userId: string, e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault()
+        setIsChangingPw(true)
+        const formData = new FormData(e.currentTarget)
+        formData.set('userId', userId)
+        const result = await changeUserPassword(formData)
+        setIsChangingPw(false)
+        if (result?.error) {
+            setPwMsg(`❌ ${result.error}`)
+        } else {
+            setPwMsg(`✅ ${t('admin.users.passwordChanged')}`)
+            setTimeout(() => { setChangingPwFor(null); setPwMsg('') }, 2000)
+        }
+    }
 
     return (
         <div className="space-y-8">
@@ -26,9 +46,7 @@ export function AdminUsersClient({ users }: { users: any[] }) {
                         </div>
                     </div>
 
-                    <form action={async (formData) => {
-                        await createUser(formData)
-                    }} className="space-y-4">
+                    <form action={async (formData) => { await createUser(formData) }} className="space-y-4">
                         <div className="grid gap-4 md:grid-cols-2">
                             <div className="space-y-2">
                                 <label className="text-sm font-medium text-zinc-300">{t('admin.users.fullName')}</label>
@@ -66,27 +84,83 @@ export function AdminUsersClient({ users }: { users: any[] }) {
                     </div>
                     <div className="space-y-3">
                         {users.map((u: any) => (
-                            <div key={u.id} className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950/50 p-3">
-                                <div className="flex items-center gap-3">
-                                    <div className="h-10 w-10 rounded-full bg-zinc-800 flex items-center justify-center text-sm font-bold text-zinc-400">
-                                        {u.full_name?.charAt(0) || '?'}
-                                    </div>
-                                    <div>
-                                        <p className="text-sm font-medium text-white">{u.full_name}</p>
-                                        <div className="flex items-center gap-1.5">
-                                            {getRoleIcon(u.role)}
-                                            <p className="text-xs text-zinc-500 capitalize">{u.role?.replace('_', ' ')}</p>
+                            <div key={u.id} className="rounded-lg border border-zinc-800 bg-zinc-950/50 overflow-hidden">
+                                <div className="flex items-center justify-between p-3">
+                                    <div className="flex items-center gap-3">
+                                        <div className="h-10 w-10 rounded-full bg-zinc-800 flex items-center justify-center text-sm font-bold text-zinc-400">
+                                            {u.full_name?.charAt(0) || '?'}
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-medium text-white">{u.full_name}</p>
+                                            <div className="flex items-center gap-2">
+                                                <div className="flex items-center gap-1">
+                                                    {getRoleIcon(u.role)}
+                                                    <p className="text-xs text-zinc-500 capitalize">{u.role?.replace('_', ' ')}</p>
+                                                </div>
+                                                {u.email && (
+                                                    <div className="flex items-center gap-1 text-zinc-600">
+                                                        <span className="text-zinc-700">·</span>
+                                                        <Mail className="h-3 w-3" />
+                                                        <p className="text-xs text-zinc-500">{u.email}</p>
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
+                                    <div className="flex items-center gap-1">
+                                        <button
+                                            onClick={() => { setChangingPwFor(changingPwFor === u.id ? null : u.id); setPwMsg('') }}
+                                            className="p-2 text-zinc-500 hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition-colors"
+                                            title={t('admin.users.changePassword')}
+                                        >
+                                            <KeyRound className="h-4 w-4" />
+                                        </button>
+                                        <form action={async (formData) => { await deleteUser(formData) }}>
+                                            <input type="hidden" name="userId" value={u.id} />
+                                            <button
+                                                type="submit"
+                                                className="p-2 text-zinc-500 hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors"
+                                                title={t('admin.users.deleteUser')}
+                                                onClick={(e) => {
+                                                    if (!confirm(t('admin.users.confirmDelete'))) e.preventDefault()
+                                                }}
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </button>
+                                        </form>
+                                    </div>
                                 </div>
-                                <form action={async (formData) => {
-                                    await deleteUser(formData)
-                                }}>
-                                    <input type="hidden" name="userId" value={u.id} />
-                                    <button type="submit" className="p-2 text-zinc-500 hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors" title={t('admin.users.deleteUser')}>
-                                        <Trash2 className="h-4 w-4" />
-                                    </button>
-                                </form>
+
+                                {/* Inline Change Password Form */}
+                                {changingPwFor === u.id && (
+                                    <div className="border-t border-zinc-800 bg-zinc-900/50 p-3">
+                                        <form onSubmit={(e) => handleChangePassword(u.id, e)} className="flex items-center gap-2">
+                                            <input
+                                                name="newPassword"
+                                                type="text"
+                                                required
+                                                minLength={6}
+                                                placeholder={t('admin.users.newPassword')}
+                                                className="flex-1 rounded-md border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm text-white focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                            />
+                                            <button
+                                                type="submit"
+                                                disabled={isChangingPw}
+                                                className="px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium disabled:opacity-50 transition-colors"
+                                            >
+                                                {isChangingPw ? '...' : t('common.save')}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => { setChangingPwFor(null); setPwMsg('') }}
+                                                className="p-1.5 text-zinc-500 hover:text-zinc-300 rounded-md"
+                                            >
+                                                <X className="h-4 w-4" />
+                                            </button>
+                                        </form>
+                                        {pwMsg && <p className="text-xs mt-2 text-zinc-400">{pwMsg}</p>}
+                                    </div>
+                                )}
                             </div>
                         ))}
                         {users.length === 0 && (

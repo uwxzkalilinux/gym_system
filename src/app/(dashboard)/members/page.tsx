@@ -13,7 +13,7 @@ export default async function MembersPage({
 
     let memberQuery = adminClient
         .from('members')
-        .select('*')
+        .select('*, subscriptions(id, end_date, type, category)')
         .order('created_at', { ascending: false })
 
     if (query) {

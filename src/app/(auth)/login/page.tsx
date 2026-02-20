@@ -1,15 +1,15 @@
 'use client'
 
 import { useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { login, signup } from '../../auth/actions'
 import { Dumbbell } from 'lucide-react'
 
-export default function LoginPage({
-    searchParams,
-}: {
-    searchParams: { message?: string; error?: string }
-}) {
+export default function LoginPage() {
     const [mode, setMode] = useState<'login' | 'signup'>('login')
+    const searchParams = useSearchParams()
+    const error = searchParams.get('error')
+    const message = searchParams.get('message')
 
     return (
         <div className="flex min-h-screen w-full items-center justify-center bg-zinc-950 p-4 font-sans text-zinc-100">
@@ -24,9 +24,14 @@ export default function LoginPage({
                     </p>
                 </div>
 
-                {searchParams?.error && (
+                {error && (
                     <div className="rounded-md bg-red-500/10 p-3 text-sm text-red-500 border border-red-500/20">
-                        {searchParams.error}
+                        {error}
+                    </div>
+                )}
+                {message && (
+                    <div className="rounded-md bg-blue-500/10 p-3 text-sm text-blue-400 border border-blue-500/20">
+                        {message}
                     </div>
                 )}
 

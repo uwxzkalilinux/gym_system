@@ -5,38 +5,32 @@ import { createAdminClient } from '@/lib/supabase-admin'
 import { revalidatePath } from 'next/cache'
 
 export async function createUser(formData: FormData) {
-    // 1. Verify the requester is a Super Admin
     const supabase = await createServer()
     const adminClient = createAdminClient()
 
     const { data: { user }, error: authError } = await supabase.auth.getUser()
     if (authError || !user) throw new Error('Unauthorized')
 
-    // Check role using admin client
     const { data: requesterProfile } = await adminClient
         .from('profiles')
         .select('role')
         .eq('id', user.id)
         .single() as any
 
-    if (requesterProfile?.role !== 'super_admin') {
-        throw new Error('Forbidden: Only Super Admins can create users')
+    if (!['super_admin', 'admin'].includes(requesterProfile?.role)) {
+        throw new Error('Forbidden: Only Admins can create users')
     }
 
-    // 2. Extract Data
     const email = formData.get('email') as string
     const password = formData.get('password') as string
     const fullName = formData.get('fullName') as string
-    const role = formData.get('role') as 'admin' | 'subscription_manager' | 'sales_agent'
+    const role = formData.get('role') as string
 
-    // 3. Create User using Admin Client
     const { data: newUser, error: createError } = await adminClient.auth.admin.createUser({
         email,
         password,
         email_confirm: true,
-        user_metadata: {
-            full_name: fullName,
-        },
+        user_metadata: { full_name: fullName },
     })
 
     if (createError) {
@@ -44,14 +38,10 @@ export async function createUser(formData: FormData) {
         return { error: createError.message }
     }
 
-    if (!newUser.user) {
-        return { error: 'User creation failed' }
-    }
+    if (!newUser.user) return { error: 'User creation failed' }
 
-    // 4. Update Role
-    const { error: updateError } = await (adminClient
-        .from('profiles') as any)
-        .update({ role: role })
+    const { error: updateError } = await (adminClient.from('profiles') as any)
+        .update({ role, full_name: fullName })
         .eq('id', newUser.user.id)
 
     if (updateError) {
@@ -70,21 +60,44 @@ export async function deleteUser(formData: FormData) {
     const { data: { user }, error: authError } = await supabase.auth.getUser()
     if (authError || !user) throw new Error('Unauthorized')
 
-    // Check Permissions
     const { data: requester } = await adminClient.from('profiles').select('role').eq('id', user.id).single() as any
-    if (requester?.role !== 'super_admin') {
-        return { error: 'Only Super Admins can delete users' }
+    if (!['super_admin', 'admin'].includes(requester?.role)) {
+        return { error: 'Only Admins can delete users' }
     }
 
     const targetUserId = formData.get('userId') as string
     if (!targetUserId) return { error: 'Missing User ID' }
 
-    // Delete from Auth
     const { error } = await adminClient.auth.admin.deleteUser(targetUserId)
-    if (error) {
-        return { error: error.message }
-    }
+    if (error) return { error: error.message }
 
     revalidatePath('/admin/users')
+    return { success: true }
+}
+
+export async function changeUserPassword(formData: FormData) {
+    const supabase = await createServer()
+    const adminClient = createAdminClient()
+
+    const { data: { user }, error: authError } = await supabase.auth.getUser()
+    if (authError || !user) return { error: 'Unauthorized' }
+
+    const { data: requester } = await adminClient.from('profiles').select('role').eq('id', user.id).single() as any
+    if (!['super_admin', 'admin'].includes(requester?.role)) {
+        return { error: 'Only Admins can change passwords' }
+    }
+
+    const targetUserId = formData.get('userId') as string
+    const newPassword = formData.get('newPassword') as string
+
+    if (!targetUserId || !newPassword || newPassword.length < 6) {
+        return { error: 'Password must be at least 6 characters' }
+    }
+
+    const { error } = await adminClient.auth.admin.updateUserById(targetUserId, {
+        password: newPassword
+    })
+
+    if (error) return { error: error.message }
     return { success: true }
 }

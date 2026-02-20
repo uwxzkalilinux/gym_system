@@ -24,7 +24,13 @@ export default function StorePage() {
 
     const cart = useCartStore()
     const supabase = createClient()
-    const { t } = useLanguage()
+    const { t, locale } = useLanguage()
+
+    function fmt(n: number) {
+        return locale === 'ar'
+            ? `${Math.round(n).toLocaleString('en-US')} د.ع`
+            : `IQD ${Math.round(n).toLocaleString('en-US')}`
+    }
 
     useEffect(() => {
         async function fetchData() {
@@ -254,7 +260,7 @@ export default function StorePage() {
                                         <h3 className="font-semibold text-white group-hover:text-brand-400 truncate">{product.name}</h3>
                                         <p className="text-sm text-zinc-400">{product.category}</p>
                                         <div className="mt-2 flex items-center justify-between">
-                                            <span className="font-mono text-lg font-bold text-white">${product.price}</span>
+                                            <span className="font-mono text-lg font-bold text-white">{fmt(product.price)}</span>
                                             <div className="flex items-center gap-2">
                                                 <span className="text-xs text-zinc-500">{product.stock} {t('store.inStock')}</span>
                                                 <button className="rounded-full bg-white p-1.5 text-black hover:bg-brand-400">
@@ -289,7 +295,7 @@ export default function StorePage() {
                             <div key={item.id} className="flex items-center justify-between">
                                 <div className="flex-1">
                                     <p className="font-medium text-white">{item.name}</p>
-                                    <p className="text-xs text-zinc-500">${item.price} {t('common.each')}</p>
+                                    <p className="text-xs text-zinc-500">{fmt(item.price)} {t('common.each')}</p>
                                 </div>
                                 <div className="flex items-center gap-3">
                                     <button onClick={() => cart.updateQuantity(item.id, item.quantity - 1)} className="rounded p-1 hover:bg-zinc-800 text-zinc-400">
@@ -366,7 +372,7 @@ export default function StorePage() {
 
                     <div className="flex items-center justify-between text-lg font-bold text-white">
                         <span>{t('store.total')}</span>
-                        <span>${cart.total().toFixed(2)}</span>
+                        <span>{fmt(cart.total())}</span>
                     </div>
 
                     <button

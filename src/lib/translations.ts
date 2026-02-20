@@ -33,6 +33,9 @@ export const translations: Record<Locale, Record<string, string>> = {
         'dashboard.finance': 'المالية',
         'dashboard.noMembers': 'لا يوجد أعضاء بعد',
         'dashboard.noPayments': 'لا توجد دفعات بعد',
+        'dashboard.expiredAlert': 'اشتراكات انتهت مؤخراً',
+        'dashboard.expiredAlertDesc': 'هذه الاشتراكات انتهت خلال آخر 7 أيام',
+        'dashboard.dismiss': 'إخفاء',
 
         // Members
         'members.title': 'إدارة الأعضاء',
@@ -96,9 +99,12 @@ export const translations: Record<Locale, Record<string, string>> = {
         'store.title': 'المتجر ونقاط البيع',
         'store.searchProducts': 'البحث عن منتجات...',
         'store.addProduct': 'إضافة منتج جديد',
+        'store.editProduct': 'تعديل المنتج',
+        'store.updateProduct': 'تحديث المنتج',
         'store.productName': 'اسم المنتج',
         'store.category': 'التصنيف',
         'store.stockCount': 'المخزون',
+        'store.inStock': 'بالمخزون',
         'store.saveProduct': 'حفظ المنتج',
         'store.currentOrder': 'الطلب الحالي',
         'store.cartEmpty': 'السلة فارغة',
@@ -114,6 +120,7 @@ export const translations: Record<Locale, Record<string, string>> = {
         'store.gear': 'معدات',
         'store.snacks': 'وجبات خفيفة',
         'store.drinks': 'مشروبات',
+        'store.confirmDelete': 'هل تريد حذف هذا المنتج؟',
 
         // Admin Users
         'admin.users.title': 'إدارة المستخدمين',
@@ -132,6 +139,10 @@ export const translations: Record<Locale, Record<string, string>> = {
         'admin.users.manageAccounts': 'إدارة الحسابات الحالية',
         'admin.users.deleteUser': 'حذف المستخدم',
         'admin.users.noUsers': 'لا يوجد مستخدمون',
+        'admin.users.changePassword': 'تغيير كلمة المرور',
+        'admin.users.newPassword': 'كلمة المرور الجديدة',
+        'admin.users.passwordChanged': 'تم تغيير كلمة المرور بنجاح',
+        'admin.users.confirmDelete': 'هل أنت متأكد من حذف هذا المستخدم؟',
 
         // Admin Pricing
         'admin.pricing.title': 'أسعار الاشتراكات',
@@ -152,6 +163,7 @@ export const translations: Record<Locale, Record<string, string>> = {
         'status.active': 'نشط',
         'status.inactive': 'غير نشط',
         'status.banned': 'محظور',
+        'status.expired': 'منتهي الاشتراك',
         'status.paid': 'مدفوع بالكامل',
         'status.partial': 'دفع جزئي',
         'status.pending': 'قيد الانتظار',
@@ -166,6 +178,7 @@ export const translations: Record<Locale, Record<string, string>> = {
         'common.edit': 'تعديل',
         'common.users': 'مستخدمين',
         'common.each': 'للقطعة',
+        'common.currency': 'د.ع',
     },
     en: {
         // General
@@ -199,6 +212,9 @@ export const translations: Record<Locale, Record<string, string>> = {
         'dashboard.finance': 'Finance',
         'dashboard.noMembers': 'No members yet',
         'dashboard.noPayments': 'No payments yet',
+        'dashboard.expiredAlert': 'Recently Expired Subscriptions',
+        'dashboard.expiredAlertDesc': 'These subscriptions expired in the last 7 days',
+        'dashboard.dismiss': 'Dismiss',
 
         // Members
         'members.title': 'Member Management',
@@ -262,9 +278,12 @@ export const translations: Record<Locale, Record<string, string>> = {
         'store.title': 'Store & POS',
         'store.searchProducts': 'Search products...',
         'store.addProduct': 'Add New Product',
+        'store.editProduct': 'Edit Product',
+        'store.updateProduct': 'Update Product',
         'store.productName': 'Product Name',
         'store.category': 'Category',
         'store.stockCount': 'Stock',
+        'store.inStock': 'in stock',
         'store.saveProduct': 'Save Product',
         'store.currentOrder': 'Current Order',
         'store.cartEmpty': 'Cart is empty',
@@ -280,6 +299,7 @@ export const translations: Record<Locale, Record<string, string>> = {
         'store.gear': 'Gear',
         'store.snacks': 'Snacks',
         'store.drinks': 'Drinks',
+        'store.confirmDelete': 'Delete this product?',
 
         // Admin Users
         'admin.users.title': 'User Management',
@@ -298,6 +318,10 @@ export const translations: Record<Locale, Record<string, string>> = {
         'admin.users.manageAccounts': 'Manage existing accounts',
         'admin.users.deleteUser': 'Delete User',
         'admin.users.noUsers': 'No users found',
+        'admin.users.changePassword': 'Change Password',
+        'admin.users.newPassword': 'New Password',
+        'admin.users.passwordChanged': 'Password changed successfully',
+        'admin.users.confirmDelete': 'Are you sure you want to delete this user?',
 
         // Admin Pricing
         'admin.pricing.title': 'Subscription Pricing',
@@ -318,6 +342,7 @@ export const translations: Record<Locale, Record<string, string>> = {
         'status.active': 'Active',
         'status.inactive': 'Inactive',
         'status.banned': 'Banned',
+        'status.expired': 'Subscription Expired',
         'status.paid': 'Paid',
         'status.partial': 'Partial',
         'status.pending': 'Pending',
@@ -332,9 +357,17 @@ export const translations: Record<Locale, Record<string, string>> = {
         'common.edit': 'Edit',
         'common.users': 'users',
         'common.each': 'each',
+        'common.currency': 'IQD',
     },
 }
 
 export function t(key: string, locale: Locale): string {
     return translations[locale]?.[key] || translations['en']?.[key] || key
+}
+
+/** Format a number as Iraqi Dinar */
+export function formatIQD(amount: number, locale: Locale): string {
+    const symbol = locale === 'ar' ? 'د.ع' : 'IQD'
+    const formatted = Math.round(amount).toLocaleString('en-US')
+    return locale === 'ar' ? `${formatted} ${symbol}` : `${symbol} ${formatted}`
 }

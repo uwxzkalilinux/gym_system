@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { recordPayment, updateSubscriptionPrice } from './actions'
-import { DollarSign, Edit3 } from 'lucide-react'
+import { Banknote, Edit3 } from 'lucide-react'
 
 export function RecordPaymentForm({ memberId, paymentId, remaining }: {
     memberId: number
@@ -35,7 +35,7 @@ export function RecordPaymentForm({ memberId, paymentId, remaining }: {
                 onClick={() => setOpen(true)}
                 className="flex items-center gap-1 text-xs bg-green-500/10 text-green-500 px-3 py-1.5 rounded-md hover:bg-green-500/20 transition-colors"
             >
-                <DollarSign className="h-3 w-3" />
+                <Banknote className="h-3 w-3" />
                 دفع (Pay)
             </button>
         )
